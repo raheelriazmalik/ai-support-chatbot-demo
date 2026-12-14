@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // The vector index is read from disk at runtime; make sure it ships with the chat function.
+  outputFileTracingIncludes: {
+    "/api/chat": ["./data/index.json"],
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -11,6 +14,28 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async headers() {
+    return [
+      {
+        // The embeddable widget page may be framed by client sites.
+        source: "/embed",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: `frame-ancestors 'self' ${process.env.ALLOWED_EMBED_ORIGINS?.split(",").map((o) => o.trim()).join(" ") || "*"}`,
+          },
+        ],
+      },
+      {
+        source: "/((?!embed).*)",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
   },
 };
 
