@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { chunkMarkdown, chunkProducts } from "@/lib/rag/chunk";
 import { cosineSimilarity, retrieve, searchIndex } from "@/lib/rag/retrieve";
-import type { Product, VectorIndex } from "@/lib/types";
+import type { KnowledgeIndex, Product } from "@/lib/types";
 
 const data = (file: string) => readFileSync(path.join(__dirname, "..", "data", file), "utf8");
 
@@ -56,7 +56,8 @@ describe("cosineSimilarity", () => {
 
 describe("searchIndex / retrieve", () => {
   const source = { docId: "d", title: "Doc", section: "s" };
-  const index: VectorIndex = {
+  const index: KnowledgeIndex = {
+    mode: "embeddings",
     embeddingModel: "test",
     dimensions: 3,
     createdAt: "",
@@ -83,5 +84,46 @@ describe("searchIndex / retrieve", () => {
     const embed = async (q: string) => (q.includes("ship") ? [0, 1, 0] : [1, 0, 0]);
     const result = await retrieve("when will it ship?", { index, embed }, { topK: 1, minScore: 0.5 });
     expect(result.chunks[0].id).toBe("shipping");
+  });
+});
+
+describe("keyword retrieval (no embeddings)", async () => {
+  const { keywordSearch, tokenize } = await import("@/lib/rag/keyword");
+  const source = { docId: "d", title: "Doc", section: "s" };
+  const index: KnowledgeIndex = {
+    mode: "keyword",
+    embeddingModel: null,
+    dimensions: 0,
+    createdAt: "",
+    chunks: [
+      { id: "returns", text: "Returns: you can return unworn items within 60 days for a full refund.", source },
+      { id: "us", text: "Shipping to the United States costs a flat rate and is free on large orders.", source },
+      { id: "warranty", text: "Warranty: Trailhead products have a lifetime guarantee against defects.", source },
+    ],
+  };
+  const opts = { topK: 2, minScore: 0.5 };
+
+  it("drops stopwords and stems words", () => {
+    expect(tokenize("What is your Returns policy?")).toEqual(["return", "policy"]);
+  });
+
+  it("finds the matching chunk", () => {
+    expect(keywordSearch(index, "How do returns work?", opts).chunks[0].id).toBe("returns");
+  });
+
+  it("matches synonyms such as US for United States", () => {
+    const result = keywordSearch(index, "Do you ship to the US?", opts);
+    expect(result.chunks[0].id).toBe("us");
+    expect(result.confident).toBe(true);
+  });
+
+  it("is not confident about topics the knowledge base never mentions", () => {
+    const result = keywordSearch(index, "Do you sell kayaks?", opts);
+    expect(result.confident).toBe(false);
+  });
+
+  it("is used automatically by retrieve() for keyword indexes", async () => {
+    const result = await retrieve("lifetime warranty", { index }, { topK: 1, minScore: 0.9, minKeywordScore: 0.5 });
+    expect(result.chunks[0].id).toBe("warranty");
   });
 });

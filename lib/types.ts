@@ -53,15 +53,22 @@ export interface Chunk {
   source: SourceRef;
 }
 
-export interface EmbeddedChunk extends Chunk {
-  embedding: number[];
+export interface IndexedChunk extends Chunk {
+  /** Present only in "embeddings" mode. */
+  embedding?: number[];
 }
 
-export interface VectorIndex {
-  embeddingModel: string;
+/**
+ * The knowledge base written by `npm run ingest`.
+ * - "embeddings": semantic search with OpenAI embeddings (best quality).
+ * - "keyword": BM25 keyword search, no embedding API needed.
+ */
+export interface KnowledgeIndex {
+  mode: "embeddings" | "keyword";
+  embeddingModel: string | null;
   dimensions: number;
   createdAt: string;
-  chunks: EmbeddedChunk[];
+  chunks: IndexedChunk[];
 }
 
 export interface RetrievedChunk extends Chunk {

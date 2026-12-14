@@ -1,4 +1,5 @@
-import type { RetrievalResult, VectorIndex } from "@/lib/types";
+import type { KnowledgeIndex, RetrievalResult } from "@/lib/types";
+import { keywordSearch } from "./keyword";
 
 /** Cosine similarity between two vectors of the same length. */
 export function cosineSimilarity(a: number[], b: number[]): number {
@@ -19,13 +20,19 @@ export function cosineSimilarity(a: number[], b: number[]): number {
 
 export interface SearchOptions {
   topK: number;
+  /** Confidence threshold for embeddings mode (cosine similarity). */
   minScore: number;
+  /** Confidence threshold for keyword mode (share of the question covered, 0 to 1). */
+  minKeywordScore?: number;
 }
 
 /** Ranks every chunk in the index against an already-embedded query. */
-export function searchIndex(index: VectorIndex, queryEmbedding: number[], options: SearchOptions): RetrievalResult {
+export function searchIndex(index: KnowledgeIndex, queryEmbedding: number[], options: SearchOptions): RetrievalResult {
   const ranked = index.chunks
-    .map(({ embedding, ...chunk }) => ({ ...chunk, score: cosineSimilarity(queryEmbedding, embedding) }))
+    .map(({ embedding, ...chunk }) => {
+      if (!embedding) throw new Error("This index has no embeddings. Run `npm run ingest` with OPENAI_API_KEY set.");
+      return { ...chunk, score: cosineSimilarity(queryEmbedding, embedding) };
+    })
     .sort((a, b) => b.score - a.score)
     .slice(0, options.topK);
 
@@ -36,11 +43,16 @@ export function searchIndex(index: VectorIndex, queryEmbedding: number[], option
 /** A function that turns text into an embedding vector. Injected so tests don't call the API. */
 export type EmbedFn = (text: string) => Promise<number[]>;
 
+/** Searches the index with whichever method it was built for. */
 export async function retrieve(
   query: string,
-  deps: { index: VectorIndex; embed: EmbedFn },
+  deps: { index: KnowledgeIndex; embed?: EmbedFn },
   options: SearchOptions,
 ): Promise<RetrievalResult> {
+  if (deps.index.mode === "keyword") {
+    return keywordSearch(deps.index, query, { topK: options.topK, minScore: options.minKeywordScore ?? 0.5 });
+  }
+  if (!deps.embed) throw new Error("Embeddings index needs an embed function (OPENAI_API_KEY).");
   const embedding = await deps.embed(query);
   return searchIndex(deps.index, embedding, options);
 }

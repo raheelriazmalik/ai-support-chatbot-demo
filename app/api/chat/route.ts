@@ -9,7 +9,7 @@ import {
 } from "ai";
 import { z } from "zod";
 import { tenant } from "@/config/tenant";
-import { embedText, getChatModel } from "@/lib/ai/provider";
+import { embeddingsAvailable, embedText, getChatModel } from "@/lib/ai/provider";
 import { collectSources, MAX_MESSAGE_CHARS, prepareChat, sanitizeHistory, stripCitations } from "@/lib/chat/engine";
 import { createSupportTools } from "@/lib/chat/tools";
 import type { SupportUIMessage } from "@/lib/chat/types";
@@ -78,13 +78,13 @@ export async function POST(req: Request) {
 
   let prepared;
   try {
-    prepared = await prepareChat({ history, tenant, index: await loadIndex(), embed: embedText });
+    prepared = await prepareChat({ history, tenant, index: await loadIndex(), embed: embeddingsAvailable() ? embedText : undefined });
   } catch (error) {
     console.error("[chat] prepare failed", error);
     return jsonError(503, "The assistant is temporarily unavailable. Please try again in a moment.");
   }
 
-  const { model, id: modelId } = getChatModel();
+  const { model, id: modelId, settings } = getChatModel();
   const conversationId = parsed.data.id;
 
   const stream = createUIMessageStream<SupportUIMessage>({
@@ -97,8 +97,7 @@ export async function POST(req: Request) {
         messages: prepared.messages,
         tools: createSupportTools(tenant),
         stopWhen: isStepCount(4),
-        maxOutputTokens: 700,
-        temperature: 0.2,
+        ...settings,
       });
 
       writer.merge(

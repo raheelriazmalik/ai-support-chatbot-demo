@@ -2,7 +2,7 @@ import type { ModelMessage } from "ai";
 import type { TenantConfig } from "@/config/tenant";
 import { classifyMessage, type MessageSignals } from "@/lib/guardrails/classify";
 import { retrieve, type EmbedFn } from "@/lib/rag/retrieve";
-import type { RetrievalResult, VectorIndex } from "@/lib/types";
+import type { KnowledgeIndex, RetrievalResult } from "@/lib/types";
 import { CITATION_RE } from "./citations";
 import { buildSystemPrompt } from "./system-prompt";
 
@@ -60,8 +60,9 @@ export interface PreparedChat {
 export async function prepareChat(params: {
   history: SimpleMessage[];
   tenant: TenantConfig;
-  index: VectorIndex;
-  embed: EmbedFn;
+  index: KnowledgeIndex;
+  /** Needed only when the index was built with embeddings. */
+  embed?: EmbedFn;
   now?: Date;
 }): Promise<PreparedChat> {
   const { history, tenant, index, embed } = params;

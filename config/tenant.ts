@@ -25,8 +25,10 @@ export interface TenantConfig {
   retrieval: {
     /** How many knowledge-base chunks to give the model. */
     topK: number;
-    /** Below this cosine similarity the knowledge base is treated as "low confidence". */
+    /** Embeddings mode: below this cosine similarity the answer is treated as "low confidence". */
     minScore: number;
+    /** Keyword mode: below this share of the question matched, the answer is "low confidence". */
+    minKeywordScore: number;
   };
   /** Which tools are enabled for this client. */
   features: {
@@ -67,6 +69,7 @@ export const tenant: TenantConfig = {
   retrieval: {
     topK: 5,
     minScore: 0.4,
+    minKeywordScore: 0.5,
   },
   features: {
     orderLookup: true,

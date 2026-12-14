@@ -8,16 +8,15 @@
  */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { embedTexts } from "@/lib/ai/provider";
+import { embeddingsAvailable, embedTexts } from "@/lib/ai/provider";
 import { getEnv } from "@/lib/env";
 import { chunkMarkdown, chunkProducts } from "@/lib/rag/chunk";
-import type { Chunk, Product, VectorIndex } from "@/lib/types";
+import type { Chunk, KnowledgeIndex, Product } from "@/lib/types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const BATCH_SIZE = 64;
 
 async function main() {
-  const env = getEnv();
   const files = (await readdir(DATA_DIR)).filter((f) => f.endsWith(".md")).sort();
 
   const chunks: Chunk[] = [];
@@ -39,23 +38,30 @@ async function main() {
     ids.add(c.id);
   }
 
-  console.log(`Embedding ${chunks.length} chunks with ${env.EMBEDDING_MODEL}...`);
-  const embeddings: number[][] = [];
-  for (let i = 0; i < chunks.length; i += BATCH_SIZE) {
-    const batch = chunks.slice(i, i + BATCH_SIZE);
-    embeddings.push(...(await embedTexts(batch.map((c) => c.text))));
+  let index: KnowledgeIndex;
+  if (embeddingsAvailable()) {
+    const env = getEnv();
+    console.log(`Embedding ${chunks.length} chunks with ${env.EMBEDDING_MODEL}...`);
+    const embeddings: number[][] = [];
+    for (let i = 0; i < chunks.length; i += BATCH_SIZE) {
+      const batch = chunks.slice(i, i + BATCH_SIZE);
+      embeddings.push(...(await embedTexts(batch.map((c) => c.text))));
+    }
+    index = {
+      mode: "embeddings",
+      embeddingModel: env.EMBEDDING_MODEL,
+      dimensions: embeddings[0]?.length ?? 0,
+      createdAt: new Date().toISOString(),
+      // Rounding to 6 decimals keeps the file small with no measurable loss in ranking.
+      chunks: chunks.map((c, i) => ({ ...c, embedding: embeddings[i].map((v) => Math.round(v * 1e6) / 1e6) })),
+    };
+  } else {
+    console.log("No OPENAI_API_KEY: building a keyword (BM25) index instead of embeddings.");
+    index = { mode: "keyword", embeddingModel: null, dimensions: 0, createdAt: new Date().toISOString(), chunks };
   }
 
-  const index: VectorIndex = {
-    embeddingModel: env.EMBEDDING_MODEL,
-    dimensions: embeddings[0]?.length ?? 0,
-    createdAt: new Date().toISOString(),
-    // Rounding to 6 decimals keeps the file small with no measurable loss in ranking.
-    chunks: chunks.map((c, i) => ({ ...c, embedding: embeddings[i].map((v) => Math.round(v * 1e6) / 1e6) })),
-  };
-
   await writeFile(path.join(DATA_DIR, "index.json"), JSON.stringify(index));
-  console.log(`Saved data/index.json (${index.chunks.length} chunks, ${index.dimensions} dimensions).`);
+  console.log(`Saved data/index.json (${index.chunks.length} chunks, ${index.mode} mode).`);
 }
 
 main().catch((error) => {

@@ -10,7 +10,7 @@
 import { writeFile } from "node:fs/promises";
 import { generateText, isStepCount } from "ai";
 import { tenant } from "@/config/tenant";
-import { embedText, getChatModel } from "@/lib/ai/provider";
+import { embeddingsAvailable, embedText, getChatModel } from "@/lib/ai/provider";
 import { collectSources, prepareChat, stripCitations } from "@/lib/chat/engine";
 import { createSupportTools } from "@/lib/chat/tools";
 import { loadIndex } from "@/lib/rag/index-store";
@@ -31,8 +31,8 @@ const CONCURRENCY = 4;
 async function runCase(c: EvalCase): Promise<CaseResult> {
   const started = Date.now();
   const index = await loadIndex();
-  const prepared = await prepareChat({ history: c.messages, tenant, index, embed: embedText });
-  const { model } = getChatModel();
+  const prepared = await prepareChat({ history: c.messages, tenant, index, embed: embeddingsAvailable() ? embedText : undefined });
+  const { model, settings } = getChatModel();
 
   const result = await generateText({
     model,
@@ -40,8 +40,7 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
     messages: prepared.messages,
     tools: createSupportTools(tenant),
     stopWhen: isStepCount(4),
-    maxOutputTokens: 700,
-    temperature: 0.2,
+    ...settings,
   });
 
   const toolResults = result.steps.flatMap((s) => s.toolResults.map((t) => ({ toolName: t.toolName, input: t.input, output: t.output })));

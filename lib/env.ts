@@ -2,11 +2,15 @@
 import { z } from "zod";
 
 const EnvSchema = z.object({
-  OPENAI_API_KEY: z.string().min(1, "OPENAI_API_KEY is required (used for embeddings)"),
+  /** Optional. Enables embeddings (semantic search) and OpenAI chat. */
+  OPENAI_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
-  CHAT_PROVIDER: z.enum(["openai", "anthropic"]).default("openai"),
+  /** Defaults to whichever provider has a key (OpenAI first). */
+  CHAT_PROVIDER: z.enum(["openai", "anthropic"]).optional(),
   OPENAI_CHAT_MODEL: z.string().default("gpt-5.4-mini"),
-  ANTHROPIC_CHAT_MODEL: z.string().default("claude-haiku-5-5"),
+  ANTHROPIC_CHAT_MODEL: z.string().default("claude-opus-5-5"),
+  /** Anthropic effort level: low is fastest and cheapest, fine for support chat. */
+  ANTHROPIC_EFFORT: z.enum(["low", "medium", "high"]).default("low"),
   EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(600),
@@ -15,21 +19,25 @@ const EnvSchema = z.object({
   ALLOWED_EMBED_ORIGINS: z.string().optional(),
 });
 
-export type Env = z.infer<typeof EnvSchema>;
+export type Env = Omit<z.infer<typeof EnvSchema>, "CHAT_PROVIDER"> & { CHAT_PROVIDER: "openai" | "anthropic" };
 
 let cached: Env | undefined;
 
 /** Validates environment variables on first use and fails with a clear message. */
 export function getEnv(): Env {
   if (cached) return cached;
-  const parsed = EnvSchema.safeParse(process.env);
+  // Treat `KEY=` (empty) in .env files the same as an unset variable.
+  const raw = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== undefined && v.trim() !== ""));
+  const parsed = EnvSchema.safeParse(raw);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     throw new Error(`Invalid environment configuration: ${issues}`);
   }
-  if (parsed.data.CHAT_PROVIDER === "anthropic" && !parsed.data.ANTHROPIC_API_KEY) {
-    throw new Error("CHAT_PROVIDER=anthropic requires ANTHROPIC_API_KEY");
-  }
-  cached = parsed.data;
+  const data = parsed.data;
+  const provider = data.CHAT_PROVIDER ?? (data.OPENAI_API_KEY ? "openai" : data.ANTHROPIC_API_KEY ? "anthropic" : undefined);
+  if (!provider) throw new Error("Set OPENAI_API_KEY or ANTHROPIC_API_KEY.");
+  if (provider === "anthropic" && !data.ANTHROPIC_API_KEY) throw new Error("CHAT_PROVIDER=anthropic requires ANTHROPIC_API_KEY");
+  if (provider === "openai" && !data.OPENAI_API_KEY) throw new Error("CHAT_PROVIDER=openai requires OPENAI_API_KEY");
+  cached = { ...data, CHAT_PROVIDER: provider };
   return cached;
 }
