@@ -1,0 +1,161 @@
+[
+  {
+    "orderNumber": "TH-10421",
+    "email": "maya.chen@example.com",
+    "placedAt": "2026-12-02",
+    "status": "delivered",
+    "shippingMethod": "Standard",
+    "carrier": "Canada Post",
+    "trackingNumber": "7023 4410 9921 5583",
+    "estimatedDelivery": "2026-12-08",
+    "deliveredAt": "2026-12-07",
+    "items": [
+      { "productId": "TH-004", "name": "Stormline Rain Jacket", "size": "M", "quantity": 1, "priceCad": 289 }
+    ],
+    "totalCad": 289
+  },
+  {
+    "orderNumber": "TH-10437",
+    "email": "liam.oconnor@example.com",
+    "placedAt": "2026-12-09",
+    "status": "shipped",
+    "shippingMethod": "Expedited",
+    "carrier": "Purolator",
+    "trackingNumber": "PUR 3392 1187 0045",
+    "estimatedDelivery": "2026-12-15",
+    "deliveredAt": null,
+    "items": [
+      { "productId": "TH-001", "name": "Ridgeline Waterproof Hiking Boot", "size": "10", "quantity": 1, "priceCad": 219 },
+      { "productId": "TH-020", "name": "Merino Hiking Sock (2-pack)", "size": "L", "quantity": 2, "priceCad": 36 }
+    ],
+    "totalCad": 310.95
+  },
+  {
+    "orderNumber": "TH-10452",
+    "email": "priya.sharma@example.com",
+    "placedAt": "2026-12-11",
+    "status": "processing",
+    "shippingMethod": "Standard",
+    "carrier": null,
+    "trackingNumber": null,
+    "estimatedDelivery": "2026-12-19",
+    "deliveredAt": null,
+    "items": [
+      { "productId": "TH-011", "name": "Backcountry 2-Person Tent", "size": "One size", "quantity": 1, "priceCad": 459 }
+    ],
+    "totalCad": 459
+  },
+  {
+    "orderNumber": "TH-10388",
+    "email": "noah.tremblay@example.com",
+    "placedAt": "2026-11-18",
+    "status": "delivered",
+    "shippingMethod": "Standard",
+    "carrier": "Canada Post",
+    "trackingNumber": "7023 4410 8812 0071",
+    "estimatedDelivery": "2026-11-25",
+    "deliveredAt": "2026-11-24",
+    "items": [
+      { "productId": "TH-005", "name": "Coastline Down Jacket", "size": "L", "quantity": 1, "priceCad": 329 },
+      { "productId": "TH-007", "name": "Merino 200 Base Layer Crew", "size": "L", "quantity": 1, "priceCad": 95 }
+    ],
+    "totalCad": 424
+  },
+  {
+    "orderNumber": "TH-10460",
+    "email": "sofia.rossi@example.com",
+    "placedAt": "2026-12-12",
+    "status": "shipped",
+    "shippingMethod": "Standard",
+    "carrier": "UPS",
+    "trackingNumber": "1Z 9A4 R27 03 4419 2210",
+    "estimatedDelivery": "2026-12-21",
+    "deliveredAt": null,
+    "items": [
+      { "productId": "TH-009", "name": "Trailhead 45L Backpack", "size": "M/L", "quantity": 1, "priceCad": 249 }
+    ],
+    "totalCad": 273.95
+  },
+  {
+    "orderNumber": "TH-10399",
+    "email": "ethan.walker@example.com",
+    "placedAt": "2026-11-22",
+    "status": "returned",
+    "shippingMethod": "Standard",
+    "carrier": "Canada Post",
+    "trackingNumber": "7023 4410 8890 1356",
+    "estimatedDelivery": "2026-11-29",
+    "deliveredAt": "2026-11-28",
+    "refundStatus": "Refund of $159.00 issued on 2026-12-06",
+    "items": [
+      { "productId": "TH-002", "name": "Cascade Trail Runner", "size": "9", "quantity": 1, "priceCad": 159 }
+    ],
+    "totalCad": 159
+  },
+  {
+    "orderNumber": "TH-10466",
+    "email": "aisha.mohammed@example.com",
+    "placedAt": "2026-12-13",
+    "status": "processing",
+    "shippingMethod": "Store pickup – Squamish",
+    "carrier": null,
+    "trackingNumber": null,
+    "estimatedDelivery": "2026-12-14",
+    "deliveredAt": null,
+    "items": [
+      { "productId": "TH-015", "name": "Ember Canister Stove", "size": "One size", "quantity": 1, "priceCad": 89 },
+      { "productId": "TH-016", "name": "Titanium Cook Pot 900 ml", "size": "One size", "quantity": 1, "priceCad": 69 }
+    ],
+    "totalCad": 158
+  },
+  {
+    "orderNumber": "TH-10415",
+    "email": "jack.nguyen@example.com",
+    "placedAt": "2026-11-30",
+    "status": "delayed",
+    "shippingMethod": "Standard",
+    "carrier": "Canada Post",
+    "trackingNumber": "7023 4410 9907 6624",
+    "estimatedDelivery": "2026-12-16",
+    "deliveredAt": null,
+    "delayReason": "Carrier delay due to winter weather in northern BC",
+    "items": [
+      { "productId": "TH-013", "name": "Alpenglow -7°C Down Sleeping Bag", "size": "Long", "quantity": 1, "priceCad": 379 },
+      { "productId": "TH-014", "name": "Drift Insulated Sleeping Pad", "size": "Wide Long", "quantity": 1, "priceCad": 179 }
+    ],
+    "totalCad": 558
+  },
+  {
+    "orderNumber": "TH-10471",
+    "email": "olivia.martin@example.com",
+    "placedAt": "2026-12-13",
+    "status": "cancelled",
+    "shippingMethod": "Overnight",
+    "carrier": null,
+    "trackingNumber": null,
+    "estimatedDelivery": null,
+    "deliveredAt": null,
+    "refundStatus": "Card authorization released on 2026-12-13; no charge was made",
+    "items": [
+      { "productId": "TH-019", "name": "Granite Trekking Poles (pair)", "size": "One size", "quantity": 1, "priceCad": 139 }
+    ],
+    "totalCad": 173.95
+  },
+  {
+    "orderNumber": "TH-10448",
+    "email": "ben.kowalski@example.com",
+    "placedAt": "2026-12-10",
+    "status": "shipped",
+    "shippingMethod": "Standard",
+    "carrier": "Canada Post",
+    "trackingNumber": "7023 4410 9950 3318",
+    "estimatedDelivery": "2026-12-17",
+    "deliveredAt": null,
+    "items": [
+      { "productId": "TH-006", "name": "Basecamp Fleece Hoodie", "size": "M", "quantity": 1, "priceCad": 119 },
+      { "productId": "TH-008", "name": "Switchback Hiking Pant", "size": "32", "quantity": 1, "priceCad": 129 },
+      { "productId": "TH-018", "name": "Lumen 400 Headlamp", "size": "One size", "quantity": 1, "priceCad": 75 }
+    ],
+    "totalCad": 323
+  }
+]

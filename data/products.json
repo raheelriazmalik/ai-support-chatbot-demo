@@ -1,0 +1,491 @@
+[
+  {
+    "id": "TH-001",
+    "name": "Ridgeline Waterproof Hiking Boot",
+    "category": "Footwear",
+    "priceCad": 219,
+    "description": "Mid-height leather hiking boot with a waterproof membrane and a grippy Vibram outsole for rocky trails.",
+    "materials": [
+      "Full-grain leather",
+      "Waterproof breathable membrane",
+      "Vibram rubber outsole"
+    ],
+    "colors": [
+      "Brown",
+      "Black"
+    ],
+    "sizes": [
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "stock": {
+      "8": 4,
+      "9": 6,
+      "10": 0,
+      "11": 3,
+      "12": 1
+    }
+  },
+  {
+    "id": "TH-002",
+    "name": "Cascade Trail Runner",
+    "category": "Footwear",
+    "priceCad": 159,
+    "description": "Lightweight trail running shoe with a rock plate and 6 mm drop. Runs about half a size small.",
+    "materials": [
+      "Recycled mesh upper",
+      "EVA midsole",
+      "Rubber outsole"
+    ],
+    "colors": [
+      "Slate",
+      "Moss"
+    ],
+    "sizes": [
+      "7",
+      "8",
+      "9",
+      "10",
+      "11"
+    ],
+    "stock": {
+      "7": 2,
+      "8": 5,
+      "9": 7,
+      "10": 4,
+      "11": 0
+    }
+  },
+  {
+    "id": "TH-003",
+    "name": "Summit Alpine Boot",
+    "category": "Footwear",
+    "priceCad": 349,
+    "description": "Stiff, insulated mountaineering boot compatible with semi-automatic crampons.",
+    "materials": [
+      "Synthetic leather",
+      "Insulated lining",
+      "Vibram outsole"
+    ],
+    "colors": [
+      "Orange/Black"
+    ],
+    "sizes": [
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "stock": {
+      "9": 1,
+      "10": 2,
+      "11": 2,
+      "12": 0
+    }
+  },
+  {
+    "id": "TH-004",
+    "name": "Stormline Rain Jacket",
+    "category": "Jackets",
+    "priceCad": 289,
+    "description": "3-layer waterproof breathable shell with pit zips and a helmet-compatible hood. PFC-free DWR finish.",
+    "materials": [
+      "Recycled nylon face fabric",
+      "3-layer waterproof membrane",
+      "PFC-free DWR"
+    ],
+    "colors": [
+      "Forest",
+      "Navy",
+      "Rust"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "stock": {
+      "XS": 3,
+      "S": 8,
+      "M": 12,
+      "L": 0,
+      "XL": 5,
+      "XXL": 2
+    }
+  },
+  {
+    "id": "TH-005",
+    "name": "Coastline Down Jacket",
+    "category": "Jackets",
+    "priceCad": 329,
+    "description": "800-fill RDS-certified down jacket that packs into its own pocket.",
+    "materials": [
+      "800-fill RDS-certified goose down",
+      "Recycled ripstop nylon"
+    ],
+    "colors": [
+      "Black",
+      "Glacier Blue"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": {
+      "XS": 0,
+      "S": 4,
+      "M": 6,
+      "L": 7,
+      "XL": 3
+    }
+  },
+  {
+    "id": "TH-006",
+    "name": "Basecamp Fleece Hoodie",
+    "category": "Mid-layers",
+    "priceCad": 119,
+    "description": "Grid fleece hoodie for breathable warmth on cold mornings.",
+    "materials": [
+      "Recycled polyester grid fleece"
+    ],
+    "colors": [
+      "Heather Grey",
+      "Ochre"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": {
+      "S": 10,
+      "M": 14,
+      "L": 9,
+      "XL": 6
+    }
+  },
+  {
+    "id": "TH-007",
+    "name": "Merino 200 Base Layer Crew",
+    "category": "Base layers",
+    "priceCad": 95,
+    "description": "Midweight merino wool base layer that resists odour on multi-day trips.",
+    "materials": [
+      "100% merino wool, 200 g/m²"
+    ],
+    "colors": [
+      "Charcoal",
+      "Deep Teal"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": {
+      "XS": 5,
+      "S": 7,
+      "M": 0,
+      "L": 4,
+      "XL": 2
+    }
+  },
+  {
+    "id": "TH-008",
+    "name": "Switchback Hiking Pant",
+    "category": "Pants",
+    "priceCad": 129,
+    "description": "Stretch softshell hiking pant with articulated knees and a water-resistant finish.",
+    "materials": [
+      "Nylon/elastane stretch woven",
+      "PFC-free DWR"
+    ],
+    "colors": [
+      "Stone",
+      "Black"
+    ],
+    "sizes": [
+      "28",
+      "30",
+      "32",
+      "34",
+      "36"
+    ],
+    "stock": {
+      "28": 3,
+      "30": 6,
+      "32": 8,
+      "34": 5,
+      "36": 0
+    }
+  },
+  {
+    "id": "TH-009",
+    "name": "Trailhead 45L Backpack",
+    "category": "Packs",
+    "priceCad": 249,
+    "description": "45-litre trekking pack with an adjustable torso and a removable lid that converts to a hip pack.",
+    "materials": [
+      "Recycled 210D ripstop nylon",
+      "Aluminum frame stay"
+    ],
+    "colors": [
+      "Moss",
+      "Slate"
+    ],
+    "sizes": [
+      "S/M",
+      "M/L"
+    ],
+    "stock": {
+      "S/M": 4,
+      "M/L": 6
+    }
+  },
+  {
+    "id": "TH-010",
+    "name": "Daytripper 22L Pack",
+    "category": "Packs",
+    "priceCad": 109,
+    "description": "Lightweight daypack with a hydration sleeve and ventilated back panel.",
+    "materials": [
+      "Recycled 420D nylon"
+    ],
+    "colors": [
+      "Rust",
+      "Black",
+      "Sky"
+    ],
+    "sizes": [
+      "One size"
+    ],
+    "stock": {
+      "One size": 25
+    }
+  },
+  {
+    "id": "TH-011",
+    "name": "Backcountry 2-Person Tent",
+    "category": "Tents",
+    "priceCad": 459,
+    "description": "Freestanding 3-season tent weighing 1.6 kg, with two doors and two vestibules.",
+    "materials": [
+      "20D silnylon fly",
+      "Aluminum DAC poles",
+      "Mesh inner"
+    ],
+    "colors": [
+      "Sand"
+    ],
+    "sizes": [
+      "One size"
+    ],
+    "stock": {
+      "One size": 6
+    }
+  },
+  {
+    "id": "TH-012",
+    "name": "Basecamp 4-Person Tent",
+    "category": "Tents",
+    "priceCad": 599,
+    "description": "Spacious family camping tent with a full-coverage fly and room to stand up.",
+    "materials": [
+      "75D polyester fly",
+      "Fibreglass and steel poles"
+    ],
+    "colors": [
+      "Green"
+    ],
+    "sizes": [
+      "One size"
+    ],
+    "stock": {
+      "One size": 0
+    }
+  },
+  {
+    "id": "TH-013",
+    "name": "Alpenglow -7°C Down Sleeping Bag",
+    "category": "Sleeping",
+    "priceCad": 379,
+    "description": "Mummy bag rated to -7°C (comfort 0°C) with 650-fill RDS-certified down.",
+    "materials": [
+      "650-fill RDS-certified duck down",
+      "20D nylon shell"
+    ],
+    "colors": [
+      "Navy"
+    ],
+    "sizes": [
+      "Regular",
+      "Long"
+    ],
+    "stock": {
+      "Regular": 5,
+      "Long": 2
+    }
+  },
+  {
+    "id": "TH-014",
+    "name": "Drift Insulated Sleeping Pad",
+    "category": "Sleeping",
+    "priceCad": 179,
+    "description": "Inflatable pad with an R-value of 4.2 for three-season camping. Includes pump sack.",
+    "materials": [
+      "30D nylon",
+      "Synthetic insulation"
+    ],
+    "colors": [
+      "Orange"
+    ],
+    "sizes": [
+      "Regular",
+      "Wide Long"
+    ],
+    "stock": {
+      "Regular": 8,
+      "Wide Long": 3
+    }
+  },
+  {
+    "id": "TH-015",
+    "name": "Ember Canister Stove",
+    "category": "Cooking",
+    "priceCad": 89,
+    "description": "Compact canister stove that boils 1 litre of water in about 3.5 minutes. Partner-brand product.",
+    "materials": [
+      "Aluminum",
+      "Stainless steel"
+    ],
+    "colors": [
+      "Silver"
+    ],
+    "sizes": [
+      "One size"
+    ],
+    "stock": {
+      "One size": 15
+    }
+  },
+  {
+    "id": "TH-016",
+    "name": "Titanium Cook Pot 900 ml",
+    "category": "Cooking",
+    "priceCad": 69,
+    "description": "Ultralight titanium pot that fits a 100 g fuel canister and stove inside.",
+    "materials": [
+      "Titanium"
+    ],
+    "colors": [
+      "Titanium"
+    ],
+    "sizes": [
+      "One size"
+    ],
+    "stock": {
+      "One size": 20
+    }
+  },
+  {
+    "id": "TH-017",
+    "name": "ClearFlow Water Filter",
+    "category": "Water",
+    "priceCad": 59,
+    "description": "Squeeze filter that removes 99.9999% of bacteria. Used filters can't be returned.",
+    "materials": [
+      "Hollow fibre membrane"
+    ],
+    "colors": [
+      "Blue"
+    ],
+    "sizes": [
+      "One size"
+    ],
+    "stock": {
+      "One size": 30
+    }
+  },
+  {
+    "id": "TH-018",
+    "name": "Lumen 400 Headlamp",
+    "category": "Electronics",
+    "priceCad": 75,
+    "description": "Rechargeable 400-lumen headlamp with red light mode and USB-C charging. Partner-brand product.",
+    "materials": [
+      "Polycarbonate housing",
+      "Li-ion battery"
+    ],
+    "colors": [
+      "Black",
+      "Yellow"
+    ],
+    "sizes": [
+      "One size"
+    ],
+    "stock": {
+      "One size": 18
+    }
+  },
+  {
+    "id": "TH-019",
+    "name": "Granite Trekking Poles (pair)",
+    "category": "Accessories",
+    "priceCad": 139,
+    "description": "Carbon fibre trekking poles with flick locks and cork grips.",
+    "materials": [
+      "Carbon fibre",
+      "Cork grips",
+      "Tungsten carbide tips"
+    ],
+    "colors": [
+      "Black"
+    ],
+    "sizes": [
+      "One size"
+    ],
+    "stock": {
+      "One size": 9
+    }
+  },
+  {
+    "id": "TH-020",
+    "name": "Merino Hiking Sock (2-pack)",
+    "category": "Accessories",
+    "priceCad": 36,
+    "description": "Cushioned merino blend hiking socks. Worn socks can't be returned.",
+    "materials": [
+      "60% merino wool",
+      "37% nylon",
+      "3% elastane"
+    ],
+    "colors": [
+      "Grey",
+      "Green"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": {
+      "S": 12,
+      "M": 20,
+      "L": 15,
+      "XL": 0
+    }
+  }
+]
