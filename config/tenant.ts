@@ -16,6 +16,13 @@ export interface TenantConfig {
   welcomeMessage: string;
   starterQuestions: string[];
   supportHours: string;
+  /** IANA time zone of the store, used for "today" in answers. */
+  timeZone: string;
+  /**
+   * Demo only: the date the sample orders were written for. Their dates are
+   * moved forward so the demo never looks stale. Leave out for real clients.
+   */
+  demoDataAsOf?: string;
   currency: string;
   brand: {
     /** Tailwind-compatible CSS colour used for the widget accent. */
@@ -61,6 +68,8 @@ export const tenant: TenantConfig = {
     "Do you ship to the United States?",
   ],
   supportHours: "Monday to Friday, 8:00 a.m. to 5:00 p.m. Pacific Time",
+  timeZone: "America/Vancouver",
+  demoDataAsOf: "2026-12-14",
   currency: "CAD",
   brand: {
     primaryColor: "#2f5d50",

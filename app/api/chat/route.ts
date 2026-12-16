@@ -10,7 +10,7 @@ import {
 import { z } from "zod";
 import { tenant } from "@/config/tenant";
 import { embeddingsAvailable, embedText, getChatModel } from "@/lib/ai/provider";
-import { collectSources, MAX_MESSAGE_CHARS, prepareChat, sanitizeHistory, stripCitations } from "@/lib/chat/engine";
+import { collectSources, isKnowledgeGap, MAX_MESSAGE_CHARS, prepareChat, sanitizeHistory, stripCitations } from "@/lib/chat/engine";
 import { createSupportTools } from "@/lib/chat/tools";
 import type { SupportUIMessage } from "@/lib/chat/types";
 import { getEnv } from "@/lib/env";
@@ -106,7 +106,7 @@ export async function POST(req: Request) {
           sendStart: false,
           sendFinish: false,
           onEnd: async ({ responseMessage }) => {
-            const text = responseMessage.parts.filter(isTextUIPart).map((p) => p.text).join("");
+            const text = responseMessage.parts.filter(isTextUIPart).map((p) => p.text).join("\n\n");
             const toolCalls = responseMessage.parts
               .filter(isToolUIPart)
               .filter((p) => p.state === "output-available")
@@ -131,7 +131,7 @@ export async function POST(req: Request) {
                   sources: sources.map((s) => (s.detail ? `${s.label} › ${s.detail}` : s.label)),
                   tools: toolCalls.map((t) => t.toolName),
                 },
-                lowConfidence: !prepared.retrieval.confident && toolCalls.length === 0,
+                lowConfidence: isKnowledgeGap(toolCalls),
                 injectionAttempt: prepared.signals.injectionAttempt,
                 handoffOffered: toolCalls.some((t) => t.toolName === "offerHumanHandoff"),
                 tokens: usage?.totalTokens ?? 0,

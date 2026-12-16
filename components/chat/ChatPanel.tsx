@@ -39,6 +39,8 @@ function TypingDots() {
 }
 
 function AssistantMessage({ message, conversationId }: { message: SupportUIMessage; conversationId: string }) {
+  // Shown once, below the reply that introduces it.
+  const handoff = message.parts.find((p) => p.type === "tool-offerHumanHandoff" && p.state === "output-available");
   const sources: SourceChip[] = message.parts.flatMap((p) => (p.type === "data-sources" ? p.data.sources : []));
   return (
     <div className="flex max-w-[88%] flex-col gap-2">
@@ -51,17 +53,6 @@ function AssistantMessage({ message, conversationId }: { message: SupportUIMessa
             </div>
           );
         }
-        if (part.type === "tool-offerHumanHandoff" && part.state === "output-available") {
-          return (
-            <HandoffForm
-              key={key}
-              conversationId={conversationId}
-              reason={part.output.reason}
-              summary={part.output.summary}
-              supportHours={part.output.supportHours}
-            />
-          );
-        }
         if (part.type.startsWith("tool-") && "state" in part && (part.state === "input-streaming" || part.state === "input-available")) {
           return (
             <p key={key} className="flex items-center gap-2 text-xs text-stone-500">
@@ -72,6 +63,14 @@ function AssistantMessage({ message, conversationId }: { message: SupportUIMessa
         }
         return null;
       })}
+      {handoff?.type === "tool-offerHumanHandoff" && handoff.state === "output-available" && (
+        <HandoffForm
+          conversationId={conversationId}
+          reason={handoff.output.reason}
+          summary={handoff.output.summary}
+          supportHours={handoff.output.supportHours}
+        />
+      )}
       <SourceChips sources={sources} />
     </div>
   );
@@ -81,6 +80,9 @@ export function ChatPanel({ onClose }: { onClose?: () => void }) {
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  /** Follow new text only while the customer is at the bottom, so scrolling up to reread works. */
+  const followRef = useRef(true);
+  const lastTopRef = useRef(0);
   const { id, messages, sendMessage, status, error, clearError } = useChat<SupportUIMessage>({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
@@ -88,7 +90,7 @@ export function ChatPanel({ onClose }: { onClose?: () => void }) {
   const busy = status === "submitted" || status === "streaming";
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    if (followRef.current) scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [messages, status]);
 
   useEffect(() => {
@@ -99,6 +101,7 @@ export function ChatPanel({ onClose }: { onClose?: () => void }) {
     const trimmed = text.trim();
     if (!trimmed || busy) return;
     if (error) clearError();
+    followRef.current = true;
     sendMessage({ text: trimmed.slice(0, MAX_CHARS) });
     setInput("");
   }
@@ -137,7 +140,18 @@ export function ChatPanel({ onClose }: { onClose?: () => void }) {
         )}
       </header>
 
-      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div
+        ref={scrollRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          // Only an upward scroll is the customer's doing; content growing below is not.
+          if (el.scrollTop < lastTopRef.current) followRef.current = false;
+          if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) followRef.current = true;
+          lastTopRef.current = el.scrollTop;
+        }}
+        className="flex-1 space-y-4 overflow-y-auto px-4 py-4"
+        aria-live="polite"
+      >
         <div className="max-w-[88%] rounded-2xl rounded-tl-sm bg-stone-100 px-3.5 py-2.5 text-sm leading-relaxed text-stone-800">
           {tenant.welcomeMessage}
         </div>

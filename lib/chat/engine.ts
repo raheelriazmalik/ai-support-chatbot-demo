@@ -1,5 +1,6 @@
 import type { ModelMessage } from "ai";
 import type { TenantConfig } from "@/config/tenant";
+import { storeToday } from "@/lib/dates";
 import { classifyMessage, type MessageSignals } from "@/lib/guardrails/classify";
 import { retrieve, type EmbedFn } from "@/lib/rag/retrieve";
 import type { KnowledgeIndex, RetrievalResult } from "@/lib/types";
@@ -11,6 +12,7 @@ import type { SourceChip } from "./types";
 
 export const MAX_MESSAGE_CHARS = 1000;
 const MAX_HISTORY_MESSAGES = 12;
+const SHORT_MESSAGE_CHARS = 60;
 
 export interface SimpleMessage {
   role: "user" | "assistant";
@@ -44,6 +46,20 @@ export function sanitizeHistory(messages: IncomingMessage[]): SimpleMessage[] {
     .slice(-MAX_HISTORY_MESSAGES);
 }
 
+/**
+ * Short follow-ups ("what about in large?") need the previous question's
+ * sources too. The new message always ranks first and sets the confidence, so
+ * a change of topic isn't drowned out by the old one.
+ */
+export function mergeRetrieval(current: RetrievalResult, earlier: RetrievalResult, topK: number): RetrievalResult {
+  const own = current.chunks.slice(0, Math.max(topK - 2, 1));
+  const seen = new Set(own.map((c) => c.id));
+  const rest = [...earlier.chunks.slice(0, 2), ...current.chunks.slice(own.length), ...earlier.chunks.slice(2)].filter(
+    (c) => !seen.has(c.id) && seen.add(c.id),
+  );
+  return { ...current, chunks: [...own, ...rest].slice(0, topK) };
+}
+
 export interface PreparedChat {
   instructions: string;
   messages: ModelMessage[];
@@ -69,13 +85,13 @@ export async function prepareChat(params: {
   const latest = history.at(-1);
   if (!latest || latest.role !== "user") throw new Error("The last message must be from the user.");
 
-  // Short follow-ups ("what about in large?") retrieve better with the previous question attached.
-  const userTurns = history.filter((m) => m.role === "user");
-  const query = latest.text.length < 60 && userTurns.length > 1 ? `${userTurns.at(-2)!.text}\n${latest.text}` : latest.text;
-
-  const retrieval = await retrieve(query, { index, embed }, tenant.retrieval);
+  const previous = history.filter((m) => m.role === "user").at(-2);
+  const search = (query: string) => retrieve(query, { index, embed }, tenant.retrieval);
+  const isShort = latest.text.length < SHORT_MESSAGE_CHARS;
+  const [current, earlier] = await Promise.all([search(latest.text), isShort && previous ? search(previous.text) : undefined]);
+  const retrieval = earlier ? mergeRetrieval(current, earlier, tenant.retrieval.topK) : current;
   const signals = classifyMessage(latest.text);
-  const today = (params.now ?? new Date()).toISOString().slice(0, 10);
+  const today = storeToday(tenant.timeZone, params.now);
 
   return {
     instructions: buildSystemPrompt({ tenant, retrieval, signals, today }),
@@ -91,6 +107,17 @@ interface ToolCallSummary {
   toolName: string;
   input: unknown;
   output: unknown;
+}
+
+/**
+ * True when the assistant handed off because it had no answer. These turns feed
+ * the admin "couldn't answer" list. Weak retrieval alone isn't enough: off-topic
+ * questions and order lookups score low too.
+ */
+export function isKnowledgeGap(toolCalls: ToolCallSummary[]): boolean {
+  return toolCalls.some(
+    (c) => c.toolName === "offerHumanHandoff" && (c.output as { reason?: string } | undefined)?.reason === "low_confidence",
+  );
 }
 
 /**

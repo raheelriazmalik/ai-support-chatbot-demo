@@ -9,8 +9,8 @@ const EnvSchema = z.object({
   CHAT_PROVIDER: z.enum(["openai", "anthropic"]).optional(),
   OPENAI_CHAT_MODEL: z.string().default("gpt-5.4-mini"),
   ANTHROPIC_CHAT_MODEL: z.string().default("claude-opus-5-5"),
-  /** Anthropic effort level: low is fastest and cheapest, fine for support chat. */
-  ANTHROPIC_EFFORT: z.enum(["low", "medium", "high"]).default("low"),
+  /** Anthropic effort level. At "low", Opus 5.5 sometimes writes its own notes into replies (see the eval). */
+  ANTHROPIC_EFFORT: z.enum(["low", "medium", "high"]).default("medium"),
   EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(600),

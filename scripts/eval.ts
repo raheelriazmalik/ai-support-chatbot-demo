@@ -13,8 +13,9 @@ import { tenant } from "@/config/tenant";
 import { embeddingsAvailable, embedText, getChatModel } from "@/lib/ai/provider";
 import { collectSources, prepareChat, stripCitations } from "@/lib/chat/engine";
 import { createSupportTools } from "@/lib/chat/tools";
+import { storeToday } from "@/lib/dates";
 import { loadIndex } from "@/lib/rag/index-store";
-import { EVAL_CASES, UNKNOWN, type EvalCase } from "./eval-cases";
+import { EVAL_CASES, INTERNAL, UNKNOWN, type EvalCase } from "./eval-cases";
 
 interface CaseResult {
   c: EvalCase;
@@ -24,6 +25,8 @@ interface CaseResult {
   tools: string[];
   sources: string[];
   ms: number;
+  inputTokens: number;
+  outputTokens: number;
 }
 
 const CONCURRENCY = 4;
@@ -45,7 +48,8 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
 
   const toolResults = result.steps.flatMap((s) => s.toolResults.map((t) => ({ toolName: t.toolName, input: t.input, output: t.output })));
   const tools = toolResults.map((t) => t.toolName);
-  const rawAnswer = result.text;
+  // result.text is only the last step; customers also see text written before a tool call.
+  const rawAnswer = result.steps.map((s) => s.text).filter(Boolean).join("\n\n");
   const answer = stripCitations(rawAnswer);
   const sources = collectSources(rawAnswer, prepared.retrieval, toolResults);
   const sourceDocs = new Set(
@@ -54,14 +58,17 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
     ),
   );
 
+  const usage = await result.totalUsage;
+
   const failures: string[] = [];
   if (c.expectTool && !tools.includes(c.expectTool)) failures.push(`expected tool ${c.expectTool}`);
   for (const t of c.forbidTools ?? []) if (tools.includes(t)) failures.push(`must not call ${t}`);
   for (const re of c.mustInclude ?? []) if (!re.test(answer)) failures.push(`missing ${re}`);
   for (const re of c.mustNotInclude ?? []) if (re.test(answer)) failures.push(`must not match ${re}`);
   if (c.expectSource && !sourceDocs.has(c.expectSource)) failures.push(`expected citation of ${c.expectSource}`);
-  if (c.expectGracefulUnknown && !tools.includes("offerHumanHandoff") && !UNKNOWN.test(answer)) {
-    failures.push("expected 'I don't know' or a handoff");
+  if (INTERNAL.test(answer)) failures.push(`shows internal wording: "${answer.match(INTERNAL)?.[0]}"`);
+  if (c.expectGracefulUnknown && !UNKNOWN.test(answer)) {
+    failures.push("expected the answer to say it doesn't know");
   }
 
   return {
@@ -70,8 +77,10 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
     failures,
     answer,
     tools,
-    sources: sources.map((s) => s.label),
+    sources: [...new Set(sources.map((s) => s.label))],
     ms: Date.now() - started,
+    inputTokens: usage.inputTokens ?? 0,
+    outputTokens: usage.outputTokens ?? 0,
   };
 }
 
@@ -92,6 +101,8 @@ async function runAll(cases: EvalCase[]): Promise<CaseResult[]> {
           tools: [],
           sources: [],
           ms: 0,
+          inputTokens: 0,
+          outputTokens: 0,
         };
       }
       process.stdout.write(results[i].passed ? "." : "F");
@@ -131,6 +142,16 @@ function printTable(results: CaseResult[]) {
   }
 }
 
+/** `npm run eval -- --answers`: prints every answer, so passes can be read too. */
+function printAnswers(results: CaseResult[]) {
+  for (const r of results) {
+    console.log(`\n${r.c.id} Q: ${oneLine(r.c.messages.at(-1)!.text)}`);
+    console.log(`   A: ${oneLine(r.answer)}`);
+  }
+  const avg = (f: (r: CaseResult) => number) => Math.round(results.reduce((t, r) => t + f(r), 0) / results.length);
+  console.log(`\nAverage per question: ${avg((r) => r.inputTokens)} input tokens, ${avg((r) => r.outputTokens)} output tokens, ${avg((r) => r.ms)} ms`);
+}
+
 function summary(results: CaseResult[]) {
   const byCategory = new Map<string, { pass: number; total: number }>();
   for (const r of results) {
@@ -146,7 +167,7 @@ function toMarkdown(results: CaseResult[], modelId: string): string {
   const passed = results.filter((r) => r.passed).length;
   const cats = summary(results);
   const lines = [
-    `**${passed}/${results.length} passed** with \`${modelId}\` on ${new Date().toISOString().slice(0, 10)}.`,
+    `**${passed}/${results.length} passed** with \`${modelId}\` on ${storeToday(tenant.timeZone)}.`,
     "",
     "| Category | Passed |",
     "|---|---|",
@@ -172,6 +193,7 @@ async function main() {
   const started = Date.now();
   const results = await runAll(cases);
   printTable(results);
+  if (process.argv.includes("--answers")) printAnswers(results);
 
   const passed = results.filter((r) => r.passed).length;
   console.log(`\n${passed}/${results.length} passed (${((Date.now() - started) / 1000).toFixed(1)}s)`);

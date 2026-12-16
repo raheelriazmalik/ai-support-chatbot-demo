@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  devIndicators: false, // keeps the dev badge out of demos and screen recordings
   partialPrefetching: true,
   // The vector index is read from disk at runtime; make sure it ships with the chat function.
   outputFileTracingIncludes: {

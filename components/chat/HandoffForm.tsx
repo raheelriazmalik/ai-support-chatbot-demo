@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import type { HandoffReason } from "@/lib/store/types";
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
 type Status = { state: "idle" } | { state: "sending" } | { state: "sent" } | { state: "error"; message: string };
 
 export function HandoffForm({ conversationId, reason, summary, supportHours }: Props) {
+  const fieldId = useId();
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -54,12 +55,12 @@ export function HandoffForm({ conversationId, reason, summary, supportHours }: P
   return (
     <form onSubmit={onSubmit} className="space-y-2 rounded-xl border border-stone-200 bg-stone-50 p-3">
       <p className="text-sm font-medium text-stone-800">Talk to our team</p>
-      <label className="sr-only" htmlFor={`name-${conversationId}`}>Name</label>
-      <input id={`name-${conversationId}`} name="name" required maxLength={100} placeholder="Your name" autoComplete="name" className={input} />
-      <label className="sr-only" htmlFor={`email-${conversationId}`}>Email</label>
-      <input id={`email-${conversationId}`} name="email" type="email" required maxLength={200} placeholder="Email address" autoComplete="email" className={input} />
-      <label className="sr-only" htmlFor={`q-${conversationId}`}>Your question</label>
-      <textarea id={`q-${conversationId}`} name="question" required minLength={3} maxLength={2000} rows={3} defaultValue={summary} className={`${input} resize-none`} />
+      <label className="sr-only" htmlFor={`name-${fieldId}`}>Name</label>
+      <input id={`name-${fieldId}`} name="name" required maxLength={100} placeholder="Your name" autoComplete="name" className={input} />
+      <label className="sr-only" htmlFor={`email-${fieldId}`}>Email</label>
+      <input id={`email-${fieldId}`} name="email" type="email" required maxLength={200} placeholder="Email address" autoComplete="email" className={input} />
+      <label className="sr-only" htmlFor={`q-${fieldId}`}>Your question</label>
+      <textarea id={`q-${fieldId}`} name="question" required minLength={3} maxLength={2000} rows={3} defaultValue={summary} className={`${input} resize-none`} />
       {status.state === "error" && (
         <p className="text-xs text-red-600" role="alert">
           {status.message}

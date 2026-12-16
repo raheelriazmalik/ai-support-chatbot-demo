@@ -35,7 +35,7 @@ export function createSupportTools(tenant: TenantConfig) {
       description: `Offer to connect the customer with the ${tenant.businessName} support team. This shows the customer a short form to leave their name, email and question. Call it when: the customer asks for a person; the customer is upset or frustrated; or you can't answer a store question from the knowledge base or tools. Don't call it for off-topic requests.`,
       inputSchema: z.object({
         reason: z.enum(["low_confidence", "user_requested", "frustrated", "other"]),
-        summary: z.string().max(500).describe("One-sentence summary of what the customer needs, written for the support team"),
+        summary: z.string().max(500).describe("The customer's question, written in the first person as the customer would write it, e.g. 'Where are your tents made?'. It prefills the form they see, so never write 'The customer wants...'."),
       }),
       execute: async ({ reason, summary }) => ({
         offered: true as const,

@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { tenant } from "@/config/tenant";
 import ordersJson from "@/data/orders.json";
 import productsJson from "@/data/products.json";
+import { daysBetween, shiftDates, storeToday } from "@/lib/dates";
 import type { Order, Product } from "@/lib/types";
 
 /**
@@ -54,14 +56,18 @@ function stripUndefined(value: unknown): unknown {
 }
 
 let products: Product[] | undefined;
-let orders: Order[] | undefined;
+let orders: { day: string; list: Order[] } | undefined;
 
 export function getProducts(): Product[] {
   products ??= z.array(ProductSchema).parse(stripUndefined(productsJson));
   return products;
 }
 
-export function getOrders(): Order[] {
-  orders ??= z.array(OrderSchema).parse(stripUndefined(ordersJson));
-  return orders;
+export function getOrders(now?: Date): Order[] {
+  const day = storeToday(tenant.timeZone, now);
+  if (orders?.day !== day) {
+    const days = tenant.demoDataAsOf ? daysBetween(tenant.demoDataAsOf, day) : 0;
+    orders = { day, list: z.array(OrderSchema).parse(JSON.parse(shiftDates(JSON.stringify(ordersJson), days))) };
+  }
+  return orders.list;
 }
