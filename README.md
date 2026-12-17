@@ -2,7 +2,7 @@
 
 **An AI support assistant that answers only from your store's own data, shows its sources, looks up real orders, and hands over to a person when it isn't sure.**
 
-- **Live demo:** _coming soon_ <!-- TODO: Vercel URL -->
+- **Live demo:** [ai-support-chatbot-demo-three.vercel.app](https://ai-support-chatbot-demo-three.vercel.app) (running Claude Haiku 5.5)
 - **2-minute walkthrough:** _coming soon_ <!-- TODO: Loom URL -->
 
 The store, Trailhead Supply Co., is fictional. So are its customers and orders.
