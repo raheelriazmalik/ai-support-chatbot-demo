@@ -1,31 +1,22 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { tenant } from "@/config/tenant";
 import { getProducts } from "@/lib/data";
 import type { Product } from "@/lib/types";
 
-const CATEGORY_ART: Record<string, { emoji: string; bg: string }> = {
-  Footwear: { emoji: "🥾", bg: "from-amber-100 to-orange-200" },
-  Jackets: { emoji: "🧥", bg: "from-emerald-100 to-teal-200" },
-  "Mid-layers": { emoji: "🧶", bg: "from-stone-100 to-stone-300" },
-  "Base layers": { emoji: "👕", bg: "from-sky-100 to-cyan-200" },
-  Pants: { emoji: "👖", bg: "from-stone-100 to-amber-200" },
-  Packs: { emoji: "🎒", bg: "from-lime-100 to-green-200" },
-  Tents: { emoji: "⛺", bg: "from-yellow-100 to-amber-200" },
-  Sleeping: { emoji: "🛏️", bg: "from-indigo-100 to-blue-200" },
-  Cooking: { emoji: "🔥", bg: "from-orange-100 to-red-200" },
-  Water: { emoji: "💧", bg: "from-cyan-100 to-sky-200" },
-  Electronics: { emoji: "🔦", bg: "from-zinc-100 to-zinc-300" },
-  Accessories: { emoji: "🧭", bg: "from-rose-100 to-orange-100" },
-};
-
 function ProductCard({ product }: { product: Product }) {
-  const art = CATEGORY_ART[product.category] ?? { emoji: "⛰", bg: "from-stone-100 to-stone-200" };
   const inStock = Object.values(product.stock).some((n) => n > 0);
   return (
     <article className="group overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:shadow-md">
-      <div className={`flex aspect-[4/3] items-center justify-center bg-gradient-to-br ${art.bg} text-6xl`} aria-hidden>
-        <span className="transition group-hover:scale-110">{art.emoji}</span>
+      <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
+        <Image
+          src={`/products/${product.id}.jpg`}
+          alt={product.name}
+          fill
+          sizes="(min-width: 1024px) 270px, 50vw"
+          className="object-cover transition duration-300 group-hover:scale-105"
+        />
       </div>
       <div className="space-y-1 p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-stone-500">{product.category}</p>
